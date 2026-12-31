@@ -1,3 +1,6 @@
 allowBuilds:
   sharp: true
   unrs-resolver: true
+# Next.js 15 bringt eine alte postcss-Version mit bekannten Luecken mit.
+overrides:
+  "next>postcss": ^8.5.35
