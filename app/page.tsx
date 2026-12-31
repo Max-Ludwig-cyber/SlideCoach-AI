@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createMockAnalysis } from "@/lib/analysis";
+import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_BYTES } from "@/lib/presentation-file";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type {
   AnalysisResult,
@@ -91,6 +92,11 @@ export default function Home() {
       return;
     }
 
+    if (selectedFile.size > MAX_FILE_BYTES) {
+      setError(FILE_TOO_LARGE_MESSAGE);
+      return;
+    }
+
     setIsAnalyzing(true);
     setError(null);
 
@@ -112,10 +118,10 @@ export default function Home() {
         body: formData
       });
 
-      const payload = await response.json();
+      const payload = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Die Analyse ist fehlgeschlagen.");
+      if (!response.ok || !payload) {
+        throw new Error(payload?.error ?? "Die Analyse ist fehlgeschlagen.");
       }
 
       setAnalysis(payload);
@@ -244,7 +250,7 @@ function UploadPanel({
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-normal text-ink">Neue Analyse</h1>
-          <p className="mt-1 text-sm text-ink/62">PDF oder PPTX hochladen und mit KI pruefen.</p>
+          <p className="mt-1 text-sm text-ink/62">PDF oder PPTX bis 4 MB hochladen und mit KI pruefen.</p>
         </div>
         <Upload className="text-coral" size={25} aria-hidden />
       </div>
